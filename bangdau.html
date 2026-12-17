@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bảng Đấu 32 Đội - Đấu Loại Trực Tiếp</title>
+  <style>
+    :root {
+      --primary: #0d47a1;
+      --secondary: #1565c0;
+      --accent: #ffc107;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --border: #90caf9;
+      --win: #2e7d32;
+      --bye: #fff9c4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: #1a237e;
+      padding: 16px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.5rem; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.secondary { background: #e3f2fd; color: var(--primary); }
+
+    .main {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    /* ===== DANH SÁCH ĐỘI ===== */
+    .team-list {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .team-list h3 {
+      margin-bottom: 12px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 6px;
+    }
+
+    .team-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 8px;
+      padding: 6px 4px;
+      border-bottom: 1px solid #e3f2fd;
+      font-size: 0.9rem;
+      align-items: center;
+    }
+
+    .team-item input {
+      width: 100%;
+      border: 1px solid #bbdefb;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 0.85rem;
+    }
+
+    .seed {
+      background: var(--primary);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    /* ===== BRACKET ===== */
+    .bracket-container {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+
+    .bracket {
+      display: flex;
+      gap: 24px;
+      min-width: 1100px;
+      justify-content: center;
+    }
+
+    .round {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    .round-title {
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .match {
+      background: #e3f2fd;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      min-width: 160px;
+      position: relative;
+    }
+
+    .match.final {
+      background: #fff8e1;
+      border-color: var(--accent);
+    }
+
+    .slot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+      min-height: 32px;
+    }
+
+    .slot:hover { background: #bbdefb; }
+    .slot.winner {
+      background: #c8e6c9;
+      font-weight: 600;
+      border-left: 4px solid var(--win);
+    }
+    .slot.bye {
+      background: var(--bye);
+      font-style: italic;
+      color: #f57f17;
+    }
+    .slot.empty {
+      color: #90a4ae;
+      font-style: italic;
+    }
+
+    .slot-seed {
+      font-size: 0.7rem;
+      background: #1565c0;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-name {
+      flex: 1;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-input {
+      width: 36px;
+      text-align: center;
+      border: 1px solid #90caf9;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      padding: 2px;
+    }
+
+    .vs {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #546e7a;
+      margin: 2px 0;
+    }
+
+    /* Kết quả cuối */
+    .ranking {
+      margin-top: 24px;
+      background: #fffde7;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      max-width: 400px;
+    }
+
+    .ranking h3 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .rank-item {
+      display: flex;
+      gap: 12px;
+      padding: 4px 0;
+      font-size: 0.95rem;
+    }
+
+    .rank-medal {
+      font-weight: bold;
+      min-width: 70px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏆 Bảng Đấu 32 Đội – Đấu Loại Trực Tiếp</h1>
+    <div style="font-size:0.9rem;opacity:0.9">Số trống = Bye (tự động đi tiếp)</div>
+  </div>
+  <div class="controls">
+    <button onclick="resetBracket()">🔄 Reset</button>
+    <button class="secondary" onclick="exportData()">💾 Xuất JSON</button>
+    <button class="secondary" onclick="importData()">📥 Nhập JSON</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- DANH SÁCH ĐỘI -->
+  <div class="team-list">
+    <h3>Danh sách 32 đội</h3>
+    <div id="teamList"></div>
+    <p style="margin-top:12px;font-size:0.8rem;color:#546e7a">
+      Sửa tên đội ở đây → nhấn <b>Cập nhật Bracket</b>
+    </p>
+    <button style="width:100%;margin-top:8px" onclick="updateTeamsFromList()">Cập nhật Bracket</button>
+  </div>
+
+  <!-- BRACKET -->
+  <div class="bracket-container">
+    <div class="bracket" id="bracket"></div>
+
+    <div class="ranking" id="ranking">
+      <h3>🏅 Kết quả xếp hạng</h3>
+      <div id="rankContent">Chưa có dữ liệu</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ================== DỮ LIỆU ==================
+  // 32 đội (bạn có thể sửa tên)
+  let teams = Array.from({length: 32}, (_, i) => ({
+    id: i + 1,
+    name: `Đội ${i + 1}`,
+    code: `T${String(i+1).padStart(2,'0')}`
+  }));
+
+  // Cấu trúc các vòng: mỗi match có 2 slot (teamId hoặc null = bye)
+  // Round 1 (Vòng 1/16): 16 trận
+  let matches = {
+    r16: Array.from({length: 16}, (_, i) => ({
+      id: `r16-${i}`,
+      slots: [i*2 + 1, i*2 + 2], // team id
+      scores: [null, null],
+      winner: null
+    })),
+    qf: Array.from({length: 8}, (_, i) => ({
+      id: `qf-${i}`,
+      slots: [null, null],
+      scores: [null, null],
+      winner: null
+    })),
+    sf: Array.from({length: 4}, (_, i) => ({
+      id: `sf-${i}`,
+      slots: [null, null],
+      scores: [null, null],
+      winner: null
+    })),
+    final: [{
+      id: 'final',
+      slots: [null, null],
+      scores: [null, null],
+      winner: null
+    }],
+    third: [{
+      id: 'third',
+      slots: [null, null],
+      scores: [null, null],
+      winner: null
+    }]
+  };
+
+  // ================== LOGIC ==================
+  function getTeam(id) {
+    if (!id) return null;
+    return teams.find(t => t.id === id) || null;
+  }
+
+  function renderTeamList() {
+    const container = document.getElementById('teamList');
+    container.innerHTML = teams.map(t => `
+      <div class="team-item">
+        <div class="seed">${t.id}</div>
+        <input value="${t.name}" data-id="${t.id}" onchange="teams.find(x=>x.id==${t.id}).name=this.value">
+      </div>
+    `).join('');
+  }
+
+  function createSlotHTML(teamId, matchId, slotIndex, isWinner) {
+    const team = getTeam(teamId);
+    if (!teamId) {
+      return `<div class="slot empty">— trống (Bye) —</div>`;
+    }
+    const cls = isWinner ? 'slot winner' : 'slot';
+    return `
+      <div class="${cls}" onclick="selectWinner('${matchId}', ${slotIndex})">
+        <div class="slot-seed">${team.id}</div>
+        <div class="slot-name">${team.name}</div>
+      </div>
+    `;
+  }
+
+  function renderMatch(match, showScore = true) {
+    const isFinal = match.id === 'final';
+    const w0 = match.winner === match.slots[0];
+    const w1 = match.winner === match.slots[1];
+
+    return `
+      <div class="match ${isFinal ? 'final' : ''}" data-id="${match.id}">
+        ${createSlotHTML(match.slots[0], match.id, 0, w0)}
+        <div class="vs">vs</div>
+        ${createSlotHTML(match.slots[1], match.id, 1, w1)}
+      </div>
+    `;
+  }
+
+  function renderBracket() {
+    // Tự động xử lý bye ở vòng 16
+    matches.r16.forEach(m => {
+      if (m.slots[0] && !m.slots[1]) m.winner = m.slots[0];
+      if (!m.slots[0] && m.slots[1]) m.winner = m.slots[1];
+    });
+
+    // Propagate winners
+    propagateWinners();
+
+    const bracket = document.getElementById('bracket');
+    bracket.innerHTML = `
+      <div class="round">
+        <div class="round-title">VÒNG 1/16</div>
+        ${matches.r16.map(m => renderMatch(m)).join('')}
+      </div>
+      <div class="round">
+        <div class="round-title">TỨ KẾT</div>
+        ${matches.qf.map(m => renderMatch(m)).join('')}
+      </div>
+      <div class="round">
+        <div class="round-title">BÁN KẾT</div>
+        ${matches.sf.map(m => renderMatch(m)).join('')}
+      </div>
+      <div class="round">
+        <div class="round-title">CHUNG KẾT</div>
+        ${matches.final.map(m => renderMatch(m)).join('')}
+        <div style="height:40px"></div>
+        <div class="round-title">TRANH HẠNG 3</div>
+        ${matches.third.map(m => renderMatch(m)).join('')}
+      </div>
+    `;
+
+    updateRanking();
+  }
+
+  function propagateWinners() {
+    // r16 → qf
+    matches.r16.forEach((m, i) => {
+      const qfIndex = Math.floor(i / 2);
+      const slotInQf = i % 2;
+      matches.qf[qfIndex].slots[slotInQf] = m.winner;
+    });
+
+    // qf → sf
+    matches.qf.forEach((m, i) => {
+      const sfIndex = Math.floor(i / 2);
+      const slotInSf = i % 2;
+      matches.sf[sfIndex].slots[slotInSf] = m.winner;
+    });
+
+    // sf → final + third
+    matches.sf.forEach((m, i) => {
+      matches.final[0].slots[i] = m.winner;
+    });
+
+    // Người thua bán kết vào tranh hạng 3
+    const losers = matches.sf.map(m => {
+      if (!m.winner) return null;
+      return m.slots[0] === m.winner ? m.slots[1] : m.slots[0];
+    });
+    matches.third[0].slots = losers;
+  }
+
+  function selectWinner(matchId, slotIndex) {
+    // Tìm match
+    let match = null;
+    for (const round of Object.values(matches)) {
+      match = round.find(m => m.id === matchId);
+      if (match) break;
+    }
+    if (!match) return;
+
+    const teamId = match.slots[slotIndex];
+    if (!teamId) return; // bye slot
+
+    // Toggle: nếu đã chọn thì bỏ, không thì chọn
+    if (match.winner === teamId) {
+      match.winner = null;
+    } else {
+      match.winner = teamId;
+    }
+
+    // Xóa winner của các vòng sau nếu cần (để sạch)
+    clearDownstream(matchId);
+    renderBracket();
+  }
+
+  function clearDownstream(fromMatchId) {
+    // Đơn giản: reset toàn bộ winner từ qf trở đi nếu thay đổi r16
+    // (có thể làm tinh tế hơn, nhưng cách này ổn)
+    if (fromMatchId.startsWith('r16')) {
+      matches.qf.forEach(m => m.winner = null);
+      matches.sf.forEach(m => m.winner = null);
+      matches.final[0].winner = null;
+      matches.third[0].winner = null;
+    } else if (fromMatchId.startsWith('qf')) {
+      matches.sf.forEach(m => m.winner = null);
+      matches.final[0].winner = null;
+      matches.third[0].winner = null;
+    } else if (fromMatchId.startsWith('sf')) {
+      matches.final[0].winner = null;
+      matches.third[0].winner = null;
+    }
+  }
+
+  function updateRanking() {
+    const champion = getTeam(matches.final[0].winner);
+    const runnerUp = matches.final[0].winner
+      ? getTeam(matches.final[0].slots.find(s => s && s !== matches.final[0].winner))
+      : null;
+    const third = getTeam(matches.third[0].winner);
+
+    let html = '';
+    if (champion) html += `<div class="rank-item"><span class="rank-medal">🥇 Hạng I</span> ${champion.name}</div>`;
+    if (runnerUp) html += `<div class="rank-item"><span class="rank-medal">🥈 Hạng II</span> ${runnerUp.name}</div>`;
+    if (third) html += `<div class="rank-item"><span class="rank-medal">🥉 Hạng III</span> ${third.name}</div>`;
+
+    document.getElementById('rankContent').innerHTML = html || 'Chưa có dữ liệu';
+  }
+
+  function updateTeamsFromList() {
+    // teams đã được cập nhật realtime qua onchange
+    // Chỉ cần render lại
+    // Reset winners vì tên đổi
+    Object.values(matches).flat().forEach(m => m.winner = null);
+    renderBracket();
+    alert('Đã cập nhật tên đội vào bảng đấu!');
+  }
+
+  function resetBracket() {
+    if (!confirm('Reset toàn bộ kết quả?')) return;
+    Object.values(matches).flat().forEach(m => {
+      m.winner = null;
+      m.scores = [null, null];
+    });
+    // Giữ nguyên slots của r16
+    renderBracket();
+  }
+
+  function exportData() {
+    const data = { teams, matches };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'bang-dau-32-doi.json';
+    a.click();
+  }
+
+  function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = e => {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          teams = data.teams;
+          matches = data.matches;
+          renderTeamList();
+          renderBracket();
+          alert('Đã nhập dữ liệu thành công!');
+        } catch (err) {
+          alert('File không hợp lệ');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
+  // ================== KHỞI TẠO ==================
+  // Ví dụ: cho một số đội bye (để demo)
+  // Bạn có thể để trống slot bằng cách set null
+  // matches.r16[0].slots[1] = null; // đội 1 được bye
+
+  renderTeamList();
+  renderBracket();
+</script>
+</body>
+</html>
